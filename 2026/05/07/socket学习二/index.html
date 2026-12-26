@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+<!-- Preconnect to CDN origins -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
+
+
+<title>socket学习二 | Dawn Nine学习笔记</title>
+<meta name="description" content="">
+<meta name="author" content="DawnNine">
+
+  <meta name="keywords" content="C++, socket, 网络编程">
+
+<link rel="canonical" href="https://dawnnine.github.io/2026/05/07/socket%E5%AD%A6%E4%B9%A0%E4%BA%8C/">
+
+<!-- Open Graph -->
+<meta property="og:type"        content="article">
+<meta property="og:title"       content="socket学习二">
+<meta property="og:description" content="">
+<meta property="og:url"         content="https://dawnnine.github.io/2026/05/07/socket%E5%AD%A6%E4%B9%A0%E4%BA%8C/">
+<meta property="og:site_name"   content="Dawn Nine学习笔记">
+
+
+  <meta property="article:published_time" content="2026-05-07T12:16:42.000Z">
+  <meta property="article:author"         content="DawnNine">
+  
+    <meta property="article:tag" content="C++">
+  
+    <meta property="article:tag" content="socket">
+  
+    <meta property="article:tag" content="网络编程">
+  
+
+
+<!-- Twitter Card -->
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:title"       content="socket学习二">
+<meta name="twitter:description" content="">
+
+
+<!-- JSON-LD -->
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "socket学习二",
+  "datePublished": "2026-05-07T12:16:42.000Z",
+  "dateModified": "2026-12-26T14:48:57.152Z",
+  "author": {"@type":"Person","name":"DawnNine"},
+  "publisher": {"@type":"Organization","name":"Dawn Nine学习笔记"},
+  "description": ""
+}
+</script>
+
+
+<!-- Favicon -->
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/favicon.ico">
+<link rel="alternate" type="application/rss+xml" title="Dawn Nine学习笔记" href="/atom.xml">
+
+<!-- Main stylesheet -->
+<link rel="stylesheet" href="/css/main.css">
+
+<!-- Code highlight styles are bundled in main.css (Hexo native highlight.js output) -->
+
+<!-- KaTeX -->
+
+  
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script>
+  // marked 的 breaks:true 会把 $$...$$ 块内换行转成 <br>，切断文本节点导致 KaTeX 无法解析；
+  // 渲染前先把公式块内的 <br> 还原为换行，再用 katex 直接渲染块级公式（避免块内 \(\[ 与 auto-render 分隔符冲突），
+  // 最后交由 auto-render 渲染行内公式。
+  window.__renderMath = function () {
+    var content = document.querySelector('.post-content');
+    if (!content || typeof katex === 'undefined') return;
+    content.querySelectorAll('p').forEach(function (p) {
+      var html = p.innerHTML;
+      if (html.indexOf('$$') !== -1 && html.indexOf('<br') !== -1) {
+        p.innerHTML = html.replace(/<br\s*\/?>/gi, '\n');
+      }
+    });
+    var walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var text = node.nodeValue;
+      if (text.indexOf('$$') === -1) return;
+      var frag = document.createDocumentFragment();
+      var re = /\$\$([\s\S]*?)\$\$/g;
+      var last = 0, m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var span = document.createElement('span');
+        try { span.innerHTML = katex.renderToString(m[1], { displayMode: true, throwOnError: false }); }
+        catch (e) { span.textContent = m[0]; }
+        frag.appendChild(span);
+        last = re.lastIndex;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(content, {
+        delimiters: [
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true }
+        ]
+      });
+    }
+  };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05"
+    crossorigin="anonymous"
+    onload="window.__renderMath && window.__renderMath()">
+  </script>
+
+
+<!-- MathJax -->
+
+
+<!-- Dark-mode init (prevents flash) -->
+<script>
+(function(){
+  var s = localStorage.getItem('pure-theme');
+  var d = 'auto';
+  var dark = s === 'dark' || (!s && d === 'dark') ||
+             (!s && d === 'auto' && window.matchMedia('(prefers-color-scheme:dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+})();
+</script>
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+  <header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+
+    <a href="/" class="brand-link">
+      
+        <span class="brand-title">Dawn Nine学习笔记</span>
+      
+    </a>
+
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <ul class="nav-list">
+        
+          
+          <li class="nav-item">
+            <a href="/" class="nav-link">
+              首页
+            </a>
+          </li>
+        
+          
+          <li class="nav-item">
+            <a href="/archives" class="nav-link">
+              归档
+            </a>
+          </li>
+        
+          
+          <li class="nav-item">
+            <a href="/tags" class="nav-link">
+              标签
+            </a>
+          </li>
+        
+          
+          <li class="nav-item">
+            <a href="/categories" class="nav-link">
+              分类
+            </a>
+          </li>
+        
+          
+          <li class="nav-item">
+            <a href="/about" class="nav-link">
+              关于
+            </a>
+          </li>
+        
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      
+
+      
+        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="切换主题" title="切换主题">
+          <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      
+
+      <button class="icon-btn hamburger" id="menuToggle" aria-label="菜单" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+  </div>
+</header>
+
+
+  <main class="main-content">
+    <div class="container">
+      <div class="post-layout">
+  
+    
+<div class="toc-wrap" id="tocWrap">
+  <div class="toc-header">
+    <span>目录</span>
+    <button class="toc-toggle" id="tocToggle" aria-label="折叠目录">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+  </div>
+  <nav class="toc-nav" id="tocNav" aria-label="文章目录">
+    <!-- Populated by main.js -->
+  </nav>
+</div>
+
+
+  
+
+  <article class="post-article" itemscope itemtype="https://schema.org/BlogPosting">
+    <header class="post-header">
+      <h1 class="post-title" itemprop="headline">socket学习二</h1>
+      <div class="post-meta">
+        <time datetime="2026-05-07T12:16:42.000Z" itemprop="datePublished">
+          2026-05-07
+        </time>
+        
+          <span class="meta-sep">·</span>
+          <span>更新于 2026-12-26</span>
+        
+        
+          <span class="meta-sep">·</span>
+          
+            <a href="/categories/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/" class="meta-category">网络编程</a>
+          
+        
+        
+      </div>
+      
+    </header>
+
+    
+
+
+
+    <div class="post-content" itemprop="articleBody">
+      <p>在上一篇学习了封包、解包以及粘包、丢包的情况，只是简单的通信。想要学习一个远程屏幕控制。把客户端的数据不断的传输到服务器端，在服务器端不断的对传输过来的东西进行渲染。</p>
+<h2 id="思路分析"><a href="#思路分析" class="headerlink" title="思路分析"></a>思路分析</h2><p>对比简单的文字发送，图片发送思路有一定的标动。</p>
+<table>
+<thead>
+<tr>
+<th>客户端分析</th>
+<th>服务器端分析</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1、屏幕捕获：首先不断的对屏幕进行截图转化流</td>
+<td>1、数据接收：数据较大缓冲区有压力</td>
+</tr>
+<tr>
+<td>2、数据发送：因为图片数据较多增大发送字符</td>
+<td>2、渲染窗口创建：渲染窗口设置</td>
+</tr>
+<tr>
+<td></td>
+<td>3、渲染阶段：根据实时读取缓冲区数据进行渲染</td>
+</tr>
+</tbody></table>
+<h3 id="客户端图像捕获"><a href="#客户端图像捕获" class="headerlink" title="客户端图像捕获"></a>客户端图像捕获</h3><p>捕获图像大概用到了这几种函数</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">GetSystemMetrics</span>() <span class="comment">// 获取当前屏幕的宽度和高度</span></span><br><span class="line"><span class="built_in">GetDC</span>() <span class="comment">// 获取整个屏幕的设备</span></span><br><span class="line"><span class="built_in">CreateCompatibleDC</span>() <span class="comment">//屏幕DC兼容的内存DC</span></span><br><span class="line"><span class="built_in">CreateCompatibleBitmap</span>() <span class="comment">// 创建与屏幕DC兼容的位图</span></span><br><span class="line"><span class="built_in">SelectObject</span>() <span class="comment">// 位图选入内存DC</span></span><br><span class="line"><span class="built_in">BitBlt</span>() <span class="comment">// 屏幕DC中的图像数据复制到内存</span></span><br></pre></td></tr></table></figure>
+
+<p>具体实现函数，实现还是比较简单的，除了可以使用内存流来存放，还可以保存到某一个位置，再读取。</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">HandleScreen</span><span class="params">(<span class="type">char</span>** outBuff, <span class="type">int</span>* outSize)</span> </span>&#123;</span><br><span class="line">	<span class="keyword">if</span> (!outBuff || !outSize) <span class="keyword">return</span> <span class="number">-10</span>;</span><br><span class="line"></span><br><span class="line">	<span class="type">int</span> screenWidth = <span class="built_in">GetSystemMetrics</span>(SM_CXSCREEN);</span><br><span class="line">	<span class="type">int</span> screenHeight = <span class="built_in">GetSystemMetrics</span>(SM_CYSCREEN);</span><br><span class="line"></span><br><span class="line">	HDC hScreenDC = <span class="built_in">GetDC</span>(<span class="literal">NULL</span>);</span><br><span class="line">	HDC hMemDC = <span class="built_in">CreateCompatibleDC</span>(hScreenDC);</span><br><span class="line">	HBITMAP hBitmap = <span class="built_in">CreateCompatibleBitmap</span>(hScreenDC, screenWidth, screenHeight);</span><br><span class="line">	HBITMAP hOldBitmap = (HBITMAP)<span class="built_in">SelectObject</span>(hMemDC, hBitmap);</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 截屏</span></span><br><span class="line">	<span class="built_in">BitBlt</span>(hMemDC, <span class="number">0</span>, <span class="number">0</span>, screenWidth, screenHeight, hScreenDC, <span class="number">0</span>, <span class="number">0</span>, SRCCOPY);</span><br><span class="line"></span><br><span class="line">	CImage image;</span><br><span class="line">	image.<span class="built_in">Attach</span>(hBitmap);</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 创建内存流</span></span><br><span class="line">	IStream* pStream = <span class="literal">NULL</span>;</span><br><span class="line">	<span class="built_in">CreateStreamOnHGlobal</span>(<span class="literal">NULL</span>, TRUE, &amp;pStream);</span><br><span class="line"></span><br><span class="line">	image.<span class="built_in">Save</span>(pStream, Gdiplus::ImageFormatJPEG); <span class="comment">// 方便传输把 BMP（未压缩）→ JPEG（压缩）</span></span><br><span class="line"></span><br><span class="line">	<span class="comment">// 获取流的大小和数据</span></span><br><span class="line">	STATSTG statstg;</span><br><span class="line">	pStream-&gt;<span class="built_in">Stat</span>(&amp;statstg, STATFLAG_NONAME);</span><br><span class="line">	<span class="type">int</span> jpegSize = (<span class="type">int</span>)statstg.cbSize.QuadPart;</span><br><span class="line"></span><br><span class="line">	<span class="type">char</span>* buffer = <span class="keyword">new</span> <span class="type">char</span>[jpegSize];</span><br><span class="line">	HGLOBAL hGlobal = <span class="literal">NULL</span>;</span><br><span class="line">	<span class="built_in">GetHGlobalFromStream</span>(pStream, &amp;hGlobal);</span><br><span class="line">	<span class="type">void</span>* pData = <span class="built_in">GlobalLock</span>(hGlobal);</span><br><span class="line">	<span class="built_in">memcpy</span>(buffer, pData, jpegSize);</span><br><span class="line">	<span class="built_in">GlobalUnlock</span>(hGlobal);</span><br><span class="line"></span><br><span class="line">	*outBuff = buffer;</span><br><span class="line">	*outSize = jpegSize;</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 清理</span></span><br><span class="line">	pStream-&gt;<span class="built_in">Release</span>();</span><br><span class="line">	image.<span class="built_in">Detach</span>(); <span class="comment">// 必须先 Detach 才能 DeleteObject</span></span><br><span class="line">	<span class="built_in">SelectObject</span>(hMemDC, hOldBitmap);</span><br><span class="line">	<span class="built_in">DeleteObject</span>(hBitmap);</span><br><span class="line">	<span class="built_in">DeleteDC</span>(hMemDC);</span><br><span class="line">	<span class="built_in">ReleaseDC</span>(<span class="literal">NULL</span>, hScreenDC);</span><br><span class="line"></span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="客户端数据发送"><a href="#客户端数据发送" class="headerlink" title="客户端数据发送"></a>客户端数据发送</h3><p>因为数据量比较大防止一次性没有发送完成，根据send返回值对比初始数据。以此来判断是否全部发送完成</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> (sent &lt; total_packet_size) &#123;</span><br><span class="line">    <span class="type">int</span> ret = <span class="built_in">send</span>(server_socket, p + sent, total_packet_size - sent, <span class="number">0</span>);</span><br><span class="line">    <span class="keyword">if</span> (ret &lt;= <span class="number">0</span>) &#123; g_running = <span class="literal">false</span>; <span class="keyword">break</span>; &#125;</span><br><span class="line">    sent += ret;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 发送端 SendThread 优化</span></span><br><span class="line"><span class="function">DWORD WINAPI <span class="title">SendThread</span><span class="params">(LPVOID lpParam)</span> </span>&#123;</span><br><span class="line">	SOCKET server_socket = *(SOCKET*)lpParam;</span><br><span class="line">	<span class="keyword">while</span> (g_running) &#123;</span><br><span class="line">		<span class="type">char</span>* jpegBuffer = <span class="literal">NULL</span>;</span><br><span class="line">		<span class="type">int</span> jpegSize = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">		<span class="keyword">if</span> (<span class="built_in">HandleScreen</span>(&amp;jpegBuffer, &amp;jpegSize) == <span class="number">0</span>) &#123;</span><br><span class="line">			<span class="type">int</span> total_packet_size = <span class="built_in">sizeof</span>(PHeader) + jpegSize;</span><br><span class="line">			Header* packet = (Header*)<span class="built_in">malloc</span>(total_packet_size);</span><br><span class="line">			<span class="keyword">if</span> (packet) &#123;</span><br><span class="line">				packet-&gt;Pheader.magic = <span class="built_in">htonl</span>(<span class="number">0xAAAACCCC</span>);</span><br><span class="line">				packet-&gt;Pheader.body_len = <span class="built_in">htonl</span>(jpegSize);</span><br><span class="line">				<span class="built_in">memcpy</span>(packet-&gt;Buff, jpegBuffer, jpegSize);</span><br><span class="line"></span><br><span class="line">				<span class="comment">// 循环发送，确保大包发完</span></span><br><span class="line">				<span class="type">int</span> sent = <span class="number">0</span>;</span><br><span class="line">				<span class="type">char</span>* p = (<span class="type">char</span>*)packet;</span><br><span class="line">				<span class="keyword">while</span> (sent &lt; total_packet_size) &#123;</span><br><span class="line">					<span class="type">int</span> ret = <span class="built_in">send</span>(server_socket, p + sent, total_packet_size - sent, <span class="number">0</span>);</span><br><span class="line">					<span class="keyword">if</span> (ret &lt;= <span class="number">0</span>) &#123; g_running = <span class="literal">false</span>; <span class="keyword">break</span>; &#125;</span><br><span class="line">					sent += ret;</span><br><span class="line">				&#125;</span><br><span class="line">				<span class="built_in">free</span>(packet);</span><br><span class="line">			&#125;</span><br><span class="line">			<span class="keyword">delete</span>[] jpegBuffer;</span><br><span class="line">		&#125;</span><br><span class="line">		<span class="comment">// 0.005秒发送一次</span></span><br><span class="line">		<span class="built_in">Sleep</span>(<span class="number">50</span>);</span><br><span class="line">	&#125;</span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="服务器端数据接收"><a href="#服务器端数据接收" class="headerlink" title="服务器端数据接收"></a>服务器端数据接收</h3><p>在文字发送发送的服务器端处置缓冲区用的是<code>char packet_buffer[4096]</code>，图片大小6-8MB，缓冲区明显不足，使用vector 容器进行动态扩充数据，防止溢出，接受完数据以后把进行JPEG编码的进行还原成BMP。</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">DWORD WINAPI <span class="title">RecvThread</span><span class="params">(LPVOID lpParam)</span> </span>&#123;</span><br><span class="line">	SOCKET listen_socket = *(SOCKET*)lpParam;</span><br><span class="line"></span><br><span class="line">	<span class="keyword">while</span> (g_running) &#123; <span class="comment">// 外层循环：支持断开重连</span></span><br><span class="line">		<span class="built_in">printf</span>(<span class="string">&quot;等待控制端连接...\n&quot;</span>);</span><br><span class="line">		SOCKET s = <span class="built_in">accept</span>(listen_socket, <span class="literal">NULL</span>, <span class="literal">NULL</span>);</span><br><span class="line">		<span class="keyword">if</span> (s == INVALID_SOCKET) <span class="keyword">break</span>;</span><br><span class="line"></span><br><span class="line">		vector&lt;<span class="type">char</span>&gt; stream_buffer;</span><br><span class="line">		stream_buffer.<span class="built_in">reserve</span>(<span class="number">1024</span> * <span class="number">1024</span>); <span class="comment">// 预留1MB空间，减少内存重分配</span></span><br><span class="line">		<span class="type">char</span> temp_recv[<span class="number">16384</span>];</span><br><span class="line"></span><br><span class="line">		<span class="keyword">while</span> (g_running) &#123;</span><br><span class="line">			<span class="type">int</span> ret = <span class="built_in">recv</span>(s, temp_recv, <span class="built_in">sizeof</span>(temp_recv), <span class="number">0</span>);</span><br><span class="line">			<span class="keyword">if</span> (ret &lt;= <span class="number">0</span>) &#123;</span><br><span class="line">				<span class="built_in">printf</span>(<span class="string">&quot;连接断开，准备重新监听...\n&quot;</span>);</span><br><span class="line">				<span class="keyword">break</span>;</span><br><span class="line">			&#125;</span><br><span class="line"></span><br><span class="line">			stream_buffer.<span class="built_in">insert</span>(stream_buffer.<span class="built_in">end</span>(), temp_recv, temp_recv + ret);</span><br><span class="line"></span><br><span class="line">			<span class="keyword">while</span> (stream_buffer.<span class="built_in">size</span>() &gt;= <span class="built_in">sizeof</span>(PHeader)) &#123;</span><br><span class="line">				PHeader* ph = (PHeader*)stream_buffer.<span class="built_in">data</span>();</span><br><span class="line">				<span class="type">int</span> magic = <span class="built_in">ntohl</span>(ph-&gt;magic);</span><br><span class="line">				<span class="type">int</span> body_len = <span class="built_in">ntohl</span>(ph-&gt;body_len);</span><br><span class="line"></span><br><span class="line">				<span class="comment">// 容错处理：如果包长度不合理（例如超过20MB），说明流乱了</span></span><br><span class="line">				<span class="keyword">if</span> (magic != <span class="number">0xAAAACCCC</span> || body_len &gt; <span class="number">20</span> * <span class="number">1024</span> * <span class="number">1024</span> || body_len &lt; <span class="number">0</span>) &#123;</span><br><span class="line">					stream_buffer.<span class="built_in">clear</span>(); <span class="comment">// 这种情况下直接重置最安全</span></span><br><span class="line">					<span class="keyword">break</span>;</span><br><span class="line">				&#125;</span><br><span class="line"></span><br><span class="line">				<span class="keyword">if</span> (stream_buffer.<span class="built_in">size</span>() &lt; (<span class="built_in">sizeof</span>(PHeader) + body_len)) <span class="keyword">break</span>;</span><br><span class="line"></span><br><span class="line">				<span class="comment">// 解压并转换图片</span></span><br><span class="line">				IStream* pStream = <span class="literal">NULL</span>;</span><br><span class="line">				<span class="keyword">if</span> (<span class="built_in">SUCCEEDED</span>(<span class="built_in">CreateStreamOnHGlobal</span>(<span class="literal">NULL</span>, TRUE, &amp;pStream))) &#123;</span><br><span class="line">					pStream-&gt;<span class="built_in">Write</span>(stream_buffer.<span class="built_in">data</span>() + <span class="built_in">sizeof</span>(PHeader), body_len, <span class="literal">NULL</span>);</span><br><span class="line">					LARGE_INTEGER liZero = &#123; <span class="number">0</span> &#125;;</span><br><span class="line">					pStream-&gt;<span class="built_in">Seek</span>(liZero, STREAM_SEEK_SET, <span class="literal">NULL</span>);</span><br><span class="line"></span><br><span class="line">					CImage image;</span><br><span class="line">					<span class="keyword">if</span> (<span class="built_in">SUCCEEDED</span>(image.<span class="built_in">Load</span>(pStream))) &#123;</span><br><span class="line">						<span class="built_in">EnterCriticalSection</span>(&amp;g_cs);</span><br><span class="line">						<span class="keyword">if</span> (g_hLastBitmap) <span class="built_in">DeleteObject</span>(g_hLastBitmap);</span><br><span class="line">						g_hLastBitmap = image.<span class="built_in">Detach</span>();</span><br><span class="line">						<span class="built_in">LeaveCriticalSection</span>(&amp;g_cs);</span><br><span class="line"></span><br><span class="line">						<span class="comment">// 强制立即重绘，而不是等待消息队列</span></span><br><span class="line">						HWND hwnd = <span class="built_in">GetActiveWindow</span>();</span><br><span class="line">						<span class="built_in">InvalidateRect</span>(hwnd, <span class="literal">NULL</span>, FALSE);</span><br><span class="line">						<span class="built_in">UpdateWindow</span>(hwnd);</span><br><span class="line">					&#125;</span><br><span class="line">					pStream-&gt;<span class="built_in">Release</span>();</span><br><span class="line">				&#125;</span><br><span class="line"></span><br><span class="line">				<span class="comment">// 移除已处理包</span></span><br><span class="line">				stream_buffer.<span class="built_in">erase</span>(stream_buffer.<span class="built_in">begin</span>(), stream_buffer.<span class="built_in">begin</span>() + <span class="built_in">sizeof</span>(PHeader) + body_len);</span><br><span class="line">			&#125;</span><br><span class="line">		&#125;</span><br><span class="line">		<span class="built_in">closesocket</span>(s);</span><br><span class="line">	&#125;</span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="完整的客户端代码"><a href="#完整的客户端代码" class="headerlink" title="完整的客户端代码"></a>完整的客户端代码</h3><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;stdafx.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;Client.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;winsock2.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;windows.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;ws2tcpip.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;atlimage.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">pragma</span> comment(lib, <span class="string">&quot;ws2_32.lib&quot;</span>)</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 协议头定义</span></span><br><span class="line"><span class="meta">#<span class="keyword">pragma</span> pack(push, 1)</span></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">PHeader</span> &#123;</span><br><span class="line">	<span class="type">int</span> magic;     <span class="comment">// 魔数，校验用</span></span><br><span class="line">	<span class="type">int</span> body_len;  <span class="comment">// 后面跟随的数据长度</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">Header</span> &#123;</span><br><span class="line">	PHeader Pheader;</span><br><span class="line">	<span class="type">char</span> Buff[<span class="number">1</span>];  <span class="comment">// 占位符，指向后续真实数据</span></span><br><span class="line">&#125;;</span><br><span class="line"><span class="meta">#<span class="keyword">pragma</span> pack(pop)</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 全局变量与函数声明</span></span><br><span class="line"><span class="keyword">volatile</span> <span class="type">bool</span> g_running = <span class="literal">true</span>;</span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">HandleScreen</span><span class="params">(<span class="type">char</span>** outBuff, <span class="type">int</span>* outSize)</span></span>;</span><br><span class="line"><span class="function">DWORD WINAPI <span class="title">SendThread</span><span class="params">(LPVOID lpParam)</span></span>;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> WINAPI <span class="title">WinMain</span><span class="params">(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, <span class="type">int</span> nCmdShow)</span> </span>&#123;</span><br><span class="line">	<span class="comment">// 1. 初始化网络库</span></span><br><span class="line">	WSADATA wsadata;</span><br><span class="line">	<span class="keyword">if</span> (<span class="built_in">WSAStartup</span>(<span class="built_in">MAKEWORD</span>(<span class="number">2</span>, <span class="number">2</span>), &amp;wsadata) != <span class="number">0</span>) <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 2. 创建 socket</span></span><br><span class="line">	SOCKET server_socket = <span class="built_in">socket</span>(AF_INET, SOCK_STREAM, <span class="number">0</span>);</span><br><span class="line">	<span class="keyword">if</span> (server_socket == INVALID_SOCKET) &#123;</span><br><span class="line">		<span class="built_in">WSACleanup</span>();</span><br><span class="line">		<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">	&#125;</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 3. 配置服务器地址</span></span><br><span class="line">	SOCKADDR_IN server_addr;</span><br><span class="line">	server_addr.sin_family = AF_INET;</span><br><span class="line">	server_addr.sin_port = <span class="built_in">htons</span>(<span class="number">9990</span>);</span><br><span class="line">	<span class="built_in">inet_pton</span>(AF_INET, <span class="string">&quot;192.168.0.102&quot;</span>, &amp;server_addr.sin_addr);</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 4. 连接服务器</span></span><br><span class="line">	<span class="keyword">if</span> (<span class="built_in">connect</span>(server_socket, (sockaddr*)&amp;server_addr, <span class="built_in">sizeof</span>(server_addr)) == SOCKET_ERROR) &#123;</span><br><span class="line">		<span class="built_in">closesocket</span>(server_socket);</span><br><span class="line">		<span class="built_in">WSACleanup</span>();</span><br><span class="line">		<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">	&#125;</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 5. 创建线程</span></span><br><span class="line">	HANDLE hSendThread = <span class="built_in">CreateThread</span>(<span class="literal">NULL</span>, <span class="number">0</span>, SendThread, (LPVOID)&amp;server_socket, <span class="number">0</span>, <span class="literal">NULL</span>);</span><br><span class="line">	HANDLE hRecvThread = <span class="built_in">CreateThread</span>(<span class="literal">NULL</span>, <span class="number">0</span>, RecvThread, (LPVOID)&amp;server_socket, <span class="number">0</span>, <span class="literal">NULL</span>);</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 6. 阻塞等待</span></span><br><span class="line">	<span class="built_in">WaitForSingleObject</span>(hSendThread, INFINITE);</span><br><span class="line">	<span class="built_in">WaitForSingleObject</span>(hRecvThread, INFINITE);</span><br><span class="line"></span><br><span class="line">	<span class="built_in">closesocket</span>(server_socket);</span><br><span class="line">	<span class="built_in">WSACleanup</span>();</span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 发送端 SendThread 优化</span></span><br><span class="line"><span class="function">DWORD WINAPI <span class="title">SendThread</span><span class="params">(LPVOID lpParam)</span> </span>&#123;</span><br><span class="line">	SOCKET server_socket = *(SOCKET*)lpParam;</span><br><span class="line">	<span class="keyword">while</span> (g_running) &#123;</span><br><span class="line">		<span class="type">char</span>* jpegBuffer = <span class="literal">NULL</span>;</span><br><span class="line">		<span class="type">int</span> jpegSize = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">		<span class="keyword">if</span> (<span class="built_in">HandleScreen</span>(&amp;jpegBuffer, &amp;jpegSize) == <span class="number">0</span>) &#123;</span><br><span class="line">			<span class="type">int</span> total_packet_size = <span class="built_in">sizeof</span>(PHeader) + jpegSize;</span><br><span class="line">			Header* packet = (Header*)<span class="built_in">malloc</span>(total_packet_size);</span><br><span class="line">			<span class="keyword">if</span> (packet) &#123;</span><br><span class="line">				packet-&gt;Pheader.magic = <span class="built_in">htonl</span>(<span class="number">0xAAAACCCC</span>);</span><br><span class="line">				packet-&gt;Pheader.body_len = <span class="built_in">htonl</span>(jpegSize);</span><br><span class="line">				<span class="built_in">memcpy</span>(packet-&gt;Buff, jpegBuffer, jpegSize);</span><br><span class="line"></span><br><span class="line">				<span class="comment">// 循环发送，确保大包发完</span></span><br><span class="line">				<span class="type">int</span> sent = <span class="number">0</span>;</span><br><span class="line">				<span class="type">char</span>* p = (<span class="type">char</span>*)packet;</span><br><span class="line">				<span class="keyword">while</span> (sent &lt; total_packet_size) &#123;</span><br><span class="line">					<span class="type">int</span> ret = <span class="built_in">send</span>(server_socket, p + sent, total_packet_size - sent, <span class="number">0</span>);</span><br><span class="line">					<span class="keyword">if</span> (ret &lt;= <span class="number">0</span>) &#123; g_running = <span class="literal">false</span>; <span class="keyword">break</span>; &#125;</span><br><span class="line">					sent += ret;</span><br><span class="line">				&#125;</span><br><span class="line">				<span class="built_in">free</span>(packet);</span><br><span class="line">			&#125;</span><br><span class="line">			<span class="keyword">delete</span>[] jpegBuffer;</span><br><span class="line">		&#125;</span><br><span class="line">		<span class="comment">// 0.005秒发送一次</span></span><br><span class="line">		<span class="built_in">Sleep</span>(<span class="number">50</span>);</span><br><span class="line">	&#125;</span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 屏幕采集函数：生成完整的 BMP 文件内存数据</span></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">HandleScreen</span><span class="params">(<span class="type">char</span>** outBuff, <span class="type">int</span>* outSize)</span> </span>&#123;</span><br><span class="line">	<span class="keyword">if</span> (!outBuff || !outSize) <span class="keyword">return</span> <span class="number">-10</span>;</span><br><span class="line"></span><br><span class="line">	<span class="type">int</span> screenWidth = <span class="built_in">GetSystemMetrics</span>(SM_CXSCREEN);</span><br><span class="line">	<span class="type">int</span> screenHeight = <span class="built_in">GetSystemMetrics</span>(SM_CYSCREEN);</span><br><span class="line"></span><br><span class="line">	HDC hScreenDC = <span class="built_in">GetDC</span>(<span class="literal">NULL</span>);</span><br><span class="line">	HDC hMemDC = <span class="built_in">CreateCompatibleDC</span>(hScreenDC);</span><br><span class="line">	HBITMAP hBitmap = <span class="built_in">CreateCompatibleBitmap</span>(hScreenDC, screenWidth, screenHeight);</span><br><span class="line">	HBITMAP hOldBitmap = (HBITMAP)<span class="built_in">SelectObject</span>(hMemDC, hBitmap);</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 截屏</span></span><br><span class="line">	<span class="built_in">BitBlt</span>(hMemDC, <span class="number">0</span>, <span class="number">0</span>, screenWidth, screenHeight, hScreenDC, <span class="number">0</span>, <span class="number">0</span>, SRCCOPY);</span><br><span class="line"></span><br><span class="line">	CImage image;</span><br><span class="line">	image.<span class="built_in">Attach</span>(hBitmap);</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 创建内存流</span></span><br><span class="line">	IStream* pStream = <span class="literal">NULL</span>;</span><br><span class="line">	<span class="built_in">CreateStreamOnHGlobal</span>(<span class="literal">NULL</span>, TRUE, &amp;pStream);</span><br><span class="line"></span><br><span class="line">	image.<span class="built_in">Save</span>(pStream, Gdiplus::ImageFormatJPEG);</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 获取流的大小和数据</span></span><br><span class="line">	STATSTG statstg;</span><br><span class="line">	pStream-&gt;<span class="built_in">Stat</span>(&amp;statstg, STATFLAG_NONAME);</span><br><span class="line">	<span class="type">int</span> jpegSize = (<span class="type">int</span>)statstg.cbSize.QuadPart;</span><br><span class="line"></span><br><span class="line">	<span class="type">char</span>* buffer = <span class="keyword">new</span> <span class="type">char</span>[jpegSize];</span><br><span class="line">	HGLOBAL hGlobal = <span class="literal">NULL</span>;</span><br><span class="line">	<span class="built_in">GetHGlobalFromStream</span>(pStream, &amp;hGlobal);</span><br><span class="line">	<span class="type">void</span>* pData = <span class="built_in">GlobalLock</span>(hGlobal);</span><br><span class="line">	<span class="built_in">memcpy</span>(buffer, pData, jpegSize);</span><br><span class="line">	<span class="built_in">GlobalUnlock</span>(hGlobal);</span><br><span class="line"></span><br><span class="line">	*outBuff = buffer;</span><br><span class="line">	*outSize = jpegSize;</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 清理</span></span><br><span class="line">	pStream-&gt;<span class="built_in">Release</span>();</span><br><span class="line">	image.<span class="built_in">Detach</span>(); <span class="comment">// 必须先 Detach 才能 DeleteObject</span></span><br><span class="line">	<span class="built_in">SelectObject</span>(hMemDC, hOldBitmap);</span><br><span class="line">	<span class="built_in">DeleteObject</span>(hBitmap);</span><br><span class="line">	<span class="built_in">DeleteDC</span>(hMemDC);</span><br><span class="line">	<span class="built_in">ReleaseDC</span>(<span class="literal">NULL</span>, hScreenDC);</span><br><span class="line"></span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="完整的服务器端代码"><a href="#完整的服务器端代码" class="headerlink" title="完整的服务器端代码"></a>完整的服务器端代码</h3><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;stdafx.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;CS3.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;winsock2.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;windows.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;ws2tcpip.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;atlimage.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">pragma</span> comment(lib, <span class="string">&quot;ws2_32.lib&quot;</span>)</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="comment">// --- 协议头结构，必须与发送端严格一致 ---</span></span><br><span class="line"><span class="meta">#<span class="keyword">pragma</span> pack(push, 1)</span></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">PHeader</span> &#123;</span><br><span class="line">	<span class="type">int</span> magic;     <span class="comment">// 魔数校验: 0xAAAACCCC</span></span><br><span class="line">	<span class="type">int</span> body_len;  <span class="comment">// 图片数据的字节长度</span></span><br><span class="line">&#125;;</span><br><span class="line"><span class="meta">#<span class="keyword">pragma</span> pack(pop)</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// --- 全局变量 ---</span></span><br><span class="line"><span class="keyword">volatile</span> <span class="type">bool</span> g_running = <span class="literal">true</span>;</span><br><span class="line">HBITMAP g_hLastBitmap = <span class="literal">NULL</span>; <span class="comment">// 存储当前最新的位图句柄</span></span><br><span class="line">CRITICAL_SECTION g_cs;        <span class="comment">// 临界区：保护位图资源不被多线程同时读写</span></span><br><span class="line"></span><br><span class="line">							  <span class="comment">// --- 函数声明 ---</span></span><br><span class="line"><span class="function">LRESULT CALLBACK <span class="title">winProc</span><span class="params">(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)</span></span>;</span><br><span class="line"><span class="function">DWORD WINAPI <span class="title">RecvThread</span><span class="params">(LPVOID lpParam)</span></span>;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> WINAPI <span class="title">WinMain</span><span class="params">(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, <span class="type">int</span> nCmdShow)</span> </span>&#123;</span><br><span class="line">	<span class="comment">// 1. 初始化资源</span></span><br><span class="line">	<span class="built_in">InitializeCriticalSection</span>(&amp;g_cs);</span><br><span class="line">	WSADATA wsadata;</span><br><span class="line">	<span class="built_in">WSAStartup</span>(<span class="built_in">MAKEWORD</span>(<span class="number">2</span>, <span class="number">2</span>), &amp;wsadata);</span><br><span class="line"></span><br><span class="line">	SOCKET server_socket = <span class="built_in">socket</span>(AF_INET, SOCK_STREAM, <span class="number">0</span>);</span><br><span class="line">	<span class="keyword">if</span> (server_socket == INVALID_SOCKET)</span><br><span class="line">	&#123;</span><br><span class="line">		<span class="built_in">WSACleanup</span>();</span><br><span class="line">		<span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">	&#125;</span><br><span class="line">	SOCKADDR_IN server_addr;</span><br><span class="line">	server_addr.sin_family = AF_INET;</span><br><span class="line">	server_addr.sin_port = <span class="built_in">htons</span>(<span class="number">9990</span>);</span><br><span class="line">	<span class="built_in">InetPtonA</span>(AF_INET, <span class="string">&quot;0.0.0.0&quot;</span>, &amp;server_addr.sin_addr);</span><br><span class="line"></span><br><span class="line">	<span class="keyword">if</span> (<span class="built_in">bind</span>(server_socket, (sockaddr*)&amp;server_addr, <span class="built_in">sizeof</span>(server_addr)) == SOCKET_ERROR)</span><br><span class="line">	&#123;</span><br><span class="line">		<span class="built_in">closesocket</span>(server_socket);</span><br><span class="line">		<span class="built_in">WSACleanup</span>();</span><br><span class="line">		<span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">	&#125;</span><br><span class="line"></span><br><span class="line">	<span class="keyword">if</span> (<span class="built_in">listen</span>(server_socket, <span class="number">1</span>) == SOCKET_ERROR)</span><br><span class="line">	&#123;</span><br><span class="line">		<span class="built_in">closesocket</span>(server_socket);</span><br><span class="line">		<span class="built_in">WSACleanup</span>();</span><br><span class="line">		<span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">	&#125;</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 3. 注册并创建窗口</span></span><br><span class="line">	WNDCLASS ws = &#123;&#125;;</span><br><span class="line">	ws.lpfnWndProc = winProc;</span><br><span class="line">	ws.hInstance = hInstance;</span><br><span class="line">	ws.lpszClassName = <span class="string">L&quot;RemoteRenderWin&quot;</span>;</span><br><span class="line">	ws.hbrBackground = (HBRUSH)<span class="built_in">GetStockObject</span>(BLACK_BRUSH); <span class="comment">// 背景设为黑色</span></span><br><span class="line">	ws.hCursor = <span class="built_in">LoadCursor</span>(<span class="literal">NULL</span>, IDC_ARROW);</span><br><span class="line">	<span class="built_in">RegisterClass</span>(&amp;ws);</span><br><span class="line"></span><br><span class="line">	HWND hwnd = <span class="built_in">CreateWindowW</span>(<span class="string">L&quot;RemoteRenderWin&quot;</span>, <span class="string">L&quot;远程屏幕监控接收端&quot;</span>,</span><br><span class="line">		WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, <span class="number">1024</span>, <span class="number">768</span>,</span><br><span class="line">		<span class="literal">NULL</span>, <span class="literal">NULL</span>, hInstance, <span class="literal">NULL</span>);</span><br><span class="line"></span><br><span class="line">	<span class="built_in">ShowWindow</span>(hwnd, nCmdShow);</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 4. 开启接收与逻辑线程</span></span><br><span class="line">	<span class="built_in">CreateThread</span>(<span class="literal">NULL</span>, <span class="number">0</span>, RecvThread, (LPVOID)&amp;server_socket, <span class="number">0</span>, <span class="literal">NULL</span>);</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 5. 消息循环</span></span><br><span class="line">	MSG msg;</span><br><span class="line">	<span class="keyword">while</span> (<span class="built_in">GetMessage</span>(&amp;msg, <span class="literal">NULL</span>, <span class="number">0</span>, <span class="number">0</span>)) &#123;</span><br><span class="line">		<span class="built_in">TranslateMessage</span>(&amp;msg);</span><br><span class="line">		<span class="built_in">DispatchMessage</span>(&amp;msg);</span><br><span class="line">	&#125;</span><br><span class="line"></span><br><span class="line">	<span class="comment">// 6. 退出清理</span></span><br><span class="line">	g_running = <span class="literal">false</span>;</span><br><span class="line">	<span class="built_in">closesocket</span>(server_socket);</span><br><span class="line">	<span class="built_in">WSACleanup</span>();</span><br><span class="line">	<span class="built_in">DeleteCriticalSection</span>(&amp;g_cs);</span><br><span class="line">	<span class="keyword">return</span> (<span class="type">int</span>)msg.wParam;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function">DWORD WINAPI <span class="title">RecvThread</span><span class="params">(LPVOID lpParam)</span> </span>&#123;</span><br><span class="line">	SOCKET listen_socket = *(SOCKET*)lpParam;</span><br><span class="line"></span><br><span class="line">	<span class="keyword">while</span> (g_running) &#123; <span class="comment">// 外层循环：支持断开重连</span></span><br><span class="line">		<span class="built_in">printf</span>(<span class="string">&quot;等待控制端连接...\n&quot;</span>);</span><br><span class="line">		SOCKET s = <span class="built_in">accept</span>(listen_socket, <span class="literal">NULL</span>, <span class="literal">NULL</span>);</span><br><span class="line">		<span class="keyword">if</span> (s == INVALID_SOCKET) <span class="keyword">break</span>;</span><br><span class="line"></span><br><span class="line">		vector&lt;<span class="type">char</span>&gt; stream_buffer;</span><br><span class="line">		stream_buffer.<span class="built_in">reserve</span>(<span class="number">1024</span> * <span class="number">1024</span>); <span class="comment">// 预留1MB空间，减少内存重分配</span></span><br><span class="line">		<span class="type">char</span> temp_recv[<span class="number">16384</span>];</span><br><span class="line"></span><br><span class="line">		<span class="keyword">while</span> (g_running) &#123;</span><br><span class="line">			<span class="type">int</span> ret = <span class="built_in">recv</span>(s, temp_recv, <span class="built_in">sizeof</span>(temp_recv), <span class="number">0</span>);</span><br><span class="line">			<span class="keyword">if</span> (ret &lt;= <span class="number">0</span>) &#123;</span><br><span class="line">				<span class="built_in">printf</span>(<span class="string">&quot;连接断开，准备重新监听...\n&quot;</span>);</span><br><span class="line">				<span class="keyword">break</span>;</span><br><span class="line">			&#125;</span><br><span class="line"></span><br><span class="line">			stream_buffer.<span class="built_in">insert</span>(stream_buffer.<span class="built_in">end</span>(), temp_recv, temp_recv + ret);</span><br><span class="line"></span><br><span class="line">			<span class="keyword">while</span> (stream_buffer.<span class="built_in">size</span>() &gt;= <span class="built_in">sizeof</span>(PHeader)) &#123;</span><br><span class="line">				PHeader* ph = (PHeader*)stream_buffer.<span class="built_in">data</span>();</span><br><span class="line">				<span class="type">int</span> magic = <span class="built_in">ntohl</span>(ph-&gt;magic);</span><br><span class="line">				<span class="type">int</span> body_len = <span class="built_in">ntohl</span>(ph-&gt;body_len);</span><br><span class="line"></span><br><span class="line">				<span class="comment">// 容错处理：如果包长度不合理（例如超过20MB），说明流乱了</span></span><br><span class="line">				<span class="keyword">if</span> (magic != <span class="number">0xAAAACCCC</span> || body_len &gt; <span class="number">20</span> * <span class="number">1024</span> * <span class="number">1024</span> || body_len &lt; <span class="number">0</span>) &#123;</span><br><span class="line">					stream_buffer.<span class="built_in">clear</span>(); <span class="comment">// 这种情况下直接重置最安全</span></span><br><span class="line">					<span class="keyword">break</span>;</span><br><span class="line">				&#125;</span><br><span class="line"></span><br><span class="line">				<span class="keyword">if</span> (stream_buffer.<span class="built_in">size</span>() &lt; (<span class="built_in">sizeof</span>(PHeader) + body_len)) <span class="keyword">break</span>;</span><br><span class="line"></span><br><span class="line">				<span class="comment">// 解压并转换图片</span></span><br><span class="line">				IStream* pStream = <span class="literal">NULL</span>;</span><br><span class="line">				<span class="keyword">if</span> (<span class="built_in">SUCCEEDED</span>(<span class="built_in">CreateStreamOnHGlobal</span>(<span class="literal">NULL</span>, TRUE, &amp;pStream))) &#123;</span><br><span class="line">					pStream-&gt;<span class="built_in">Write</span>(stream_buffer.<span class="built_in">data</span>() + <span class="built_in">sizeof</span>(PHeader), body_len, <span class="literal">NULL</span>);</span><br><span class="line">					LARGE_INTEGER liZero = &#123; <span class="number">0</span> &#125;;</span><br><span class="line">					pStream-&gt;<span class="built_in">Seek</span>(liZero, STREAM_SEEK_SET, <span class="literal">NULL</span>);</span><br><span class="line"></span><br><span class="line">					CImage image;</span><br><span class="line">					<span class="keyword">if</span> (<span class="built_in">SUCCEEDED</span>(image.<span class="built_in">Load</span>(pStream))) &#123;</span><br><span class="line">						<span class="built_in">EnterCriticalSection</span>(&amp;g_cs);</span><br><span class="line">						<span class="keyword">if</span> (g_hLastBitmap) <span class="built_in">DeleteObject</span>(g_hLastBitmap);</span><br><span class="line">						g_hLastBitmap = image.<span class="built_in">Detach</span>();</span><br><span class="line">						<span class="built_in">LeaveCriticalSection</span>(&amp;g_cs);</span><br><span class="line"></span><br><span class="line">						<span class="comment">// 强制立即重绘，而不是等待消息队列</span></span><br><span class="line">						HWND hwnd = <span class="built_in">GetActiveWindow</span>();</span><br><span class="line">						<span class="built_in">InvalidateRect</span>(hwnd, <span class="literal">NULL</span>, FALSE);</span><br><span class="line">						<span class="built_in">UpdateWindow</span>(hwnd);</span><br><span class="line">					&#125;</span><br><span class="line">					pStream-&gt;<span class="built_in">Release</span>();</span><br><span class="line">				&#125;</span><br><span class="line"></span><br><span class="line">				<span class="comment">// 移除已处理包</span></span><br><span class="line">				stream_buffer.<span class="built_in">erase</span>(stream_buffer.<span class="built_in">begin</span>(), stream_buffer.<span class="built_in">begin</span>() + <span class="built_in">sizeof</span>(PHeader) + body_len);</span><br><span class="line">			&#125;</span><br><span class="line">		&#125;</span><br><span class="line">		<span class="built_in">closesocket</span>(s);</span><br><span class="line">	&#125;</span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br><span class="line"><span class="comment">// --- 窗口消息处理 (负责渲染) ---</span></span><br><span class="line"><span class="function">LRESULT CALLBACK <span class="title">winProc</span><span class="params">(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)</span> </span>&#123;</span><br><span class="line">	<span class="keyword">switch</span> (msg) &#123;</span><br><span class="line">	<span class="keyword">case</span> WM_PAINT: &#123;</span><br><span class="line">		PAINTSTRUCT ps;</span><br><span class="line">		HDC hdc = <span class="built_in">BeginPaint</span>(hwnd, &amp;ps);</span><br><span class="line">		<span class="built_in">EnterCriticalSection</span>(&amp;g_cs);</span><br><span class="line">		<span class="keyword">if</span> (g_hLastBitmap) &#123;</span><br><span class="line">			HDC hMemDC = <span class="built_in">CreateCompatibleDC</span>(hdc);</span><br><span class="line">			HBITMAP hOld = (HBITMAP)<span class="built_in">SelectObject</span>(hMemDC, g_hLastBitmap);</span><br><span class="line"></span><br><span class="line">			BITMAP bmp;</span><br><span class="line">			<span class="built_in">GetObject</span>(g_hLastBitmap, <span class="built_in">sizeof</span>(BITMAP), &amp;bmp);</span><br><span class="line">			RECT clientRect;</span><br><span class="line">			<span class="built_in">GetClientRect</span>(hwnd, &amp;clientRect);</span><br><span class="line"></span><br><span class="line">			<span class="comment">// --- 计算等比例缩放 ---</span></span><br><span class="line">			<span class="type">float</span> ratioX = (<span class="type">float</span>)clientRect.right / bmp.bmWidth;</span><br><span class="line">			<span class="type">float</span> ratioY = (<span class="type">float</span>)clientRect.bottom / bmp.bmHeight;</span><br><span class="line">			<span class="type">float</span> ratio = <span class="built_in">min</span>(ratioX, ratioY); <span class="comment">// 取较小的缩放比例</span></span><br><span class="line"></span><br><span class="line">			<span class="type">int</span> newWidth = (<span class="type">int</span>)(bmp.bmWidth * ratio);</span><br><span class="line">			<span class="type">int</span> newHeight = (<span class="type">int</span>)(bmp.bmHeight * ratio);</span><br><span class="line">			<span class="type">int</span> offsetX = (clientRect.right - newWidth) / <span class="number">2</span>;</span><br><span class="line">			<span class="type">int</span> offsetY = (clientRect.bottom - newHeight) / <span class="number">2</span>;</span><br><span class="line"></span><br><span class="line">			<span class="built_in">SetStretchBltMode</span>(hdc, HALFTONE);</span><br><span class="line">			<span class="comment">// 只在正中间绘制</span></span><br><span class="line">			<span class="built_in">StretchBlt</span>(hdc, offsetX, offsetY, newWidth, newHeight,</span><br><span class="line">				hMemDC, <span class="number">0</span>, <span class="number">0</span>, bmp.bmWidth, bmp.bmHeight, SRCCOPY);</span><br><span class="line"></span><br><span class="line">			<span class="built_in">SelectObject</span>(hMemDC, hOld);</span><br><span class="line">			<span class="built_in">DeleteDC</span>(hMemDC);</span><br><span class="line">		&#125;</span><br><span class="line">		<span class="built_in">LeaveCriticalSection</span>(&amp;g_cs);</span><br><span class="line">		<span class="built_in">EndPaint</span>(hwnd, &amp;ps);</span><br><span class="line">	&#125; <span class="keyword">break</span>;</span><br><span class="line"></span><br><span class="line">	<span class="keyword">case</span> WM_ERASEBKGND:</span><br><span class="line">		<span class="keyword">return</span> <span class="number">1</span>; <span class="comment">// 返回1表示已处理背景擦除，防止画面闪烁</span></span><br><span class="line"></span><br><span class="line">	<span class="keyword">case</span> WM_DESTROY:</span><br><span class="line">		<span class="built_in">PostQuitMessage</span>(<span class="number">0</span>);</span><br><span class="line">		<span class="keyword">break</span>;</span><br><span class="line"></span><br><span class="line">	<span class="keyword">default</span>:</span><br><span class="line">		<span class="keyword">return</span> <span class="built_in">DefWindowProc</span>(hwnd, msg, wParam, lParam);</span><br><span class="line">	&#125;</span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="问题"><a href="#问题" class="headerlink" title="问题"></a>问题</h3><p>成功监控到，但是非常非常卡，而且不流畅，找了一些师傅咨询了一下，比较好的方案是<strong>TCP直连+</strong> <strong>DIB截屏 + 脏矩形差分 + 原始位图传输</strong>。目前采用的方案是<strong>TCP+JPEG编码+DDB位图+全帧发送</strong>。因为暂时想不到如何绕过锁屏，感觉实战意义不大，暂时先到这里。</p>
+<p><img src="/2026/05/07/socket%E5%AD%A6%E4%B9%A0%E4%BA%8C/image-20260512230135904.png" alt="image-20260512230135904"></p>
+
+    </div>
+
+    
+
+
+
+    <footer class="post-footer">
+      
+        <div class="post-tags">
+          
+            <a href="/tags/C/" class="tag">#C++</a>
+          
+            <a href="/tags/socket/" class="tag">#socket</a>
+          
+            <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/" class="tag">#网络编程</a>
+          
+        </div>
+      
+
+      <div class="share-section">
+  <span class="share-label">分享：</span>
+  <div class="share-buttons">
+    <button class="share-btn" id="copyLinkBtn" title="复制链接" aria-label="复制链接">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      </svg>
+      <span class="share-btn-text">复制链接</span>
+    </button>
+
+    <a class="share-btn"
+       href="https://twitter.com/intent/tweet?text=socket%E5%AD%A6%E4%B9%A0%E4%BA%8C&url=https%3A%2F%2Fdawnnine.github.io%2F2026%2F05%2F07%2Fsocket%25E5%25AD%25A6%25E4%25B9%25A0%25E4%25BA%258C%2F"
+       target="_blank" rel="noopener" title="分享到 Twitter" aria-label="分享到 Twitter">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+      </svg>
+      Twitter
+    </a>
+
+    <a class="share-btn"
+       href="https://service.weibo.com/share/share.php?title=socket%E5%AD%A6%E4%B9%A0%E4%BA%8C&url=https%3A%2F%2Fdawnnine.github.io%2F2026%2F05%2F07%2Fsocket%25E5%25AD%25A6%25E4%25B9%25A0%25E4%25BA%258C%2F"
+       target="_blank" rel="noopener" title="分享到微博" aria-label="分享到微博">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.739 5.443zm5.609-12.353c-.469-.135-.791-.229-.546-.822.533-1.333.588-2.484.01-3.311-.988-1.411-3.693-1.337-6.797.031 0 0-.973.424-.723-.346.476-1.545.404-2.836-.339-3.584-1.698-1.706-6.219.063-10.094 3.958C-1.1 7.229-2 10.189-2 12.768c0 5.082 6.514 8.17 12.89 8.17 8.354 0 13.91-4.853 13.91-8.703 0-2.328-1.967-3.655-3.093-4.265zm1.307-3.01c-.469-.135-.791-.229-.546-.822.533-1.333.588-2.484.01-3.311-.988-1.411-3.693-1.337-6.797.031 0 0-.973.424-.723-.346.476-1.545.404-2.836-.339-3.584"/>
+      </svg>
+      微博
+    </a>
+  </div>
+</div>
+
+
+      
+        <div class="post-copyright">
+          <p><strong>本文标题：</strong>socket学习二</p>
+          <p><strong>本文链接：</strong><a href="https://dawnnine.github.io/2026/05/07/socket%E5%AD%A6%E4%B9%A0%E4%BA%8C/">https://dawnnine.github.io/2026/05/07/socket%E5%AD%A6%E4%B9%A0%E4%BA%8C/</a></p>
+          <p><strong>版权声明：</strong>转载请注明出处。</p>
+        </div>
+      
+    </footer>
+
+    <!-- Prev / Next navigation -->
+    <nav class="post-nav">
+      
+        <a href="/2026/05/13/Windows%20%E8%BF%9B%E7%A8%8B%E6%96%AD%E9%93%BE%E4%B8%8E%E5%86%85%E5%AD%98%E5%88%86%E9%A1%B5/" class="post-nav-item post-nav-prev">
+          <span class="post-nav-label">← 上一篇</span>
+          <span class="post-nav-title">Windows 进程断链与内存分页</span>
+        </a>
+      
+      
+        <a href="/2026/05/01/socket%E5%AD%A6%E4%B9%A0%E4%B8%80/" class="post-nav-item post-nav-next">
+          <span class="post-nav-label">下一篇 →</span>
+          <span class="post-nav-title">socket学习一</span>
+        </a>
+      
+    </nav>
+
+    
+
+  </article>
+</div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-links">
+      
+        
+          <a href="https://github.com/DawnNine" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+          </a>
+        
+        
+        
+          <a href="mailto:wm131120@163.com" aria-label="Email">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </a>
+        
+        
+      
+    </div>
+
+    <div class="footer-info">
+      <span>&copy; 2025 – 2026 DawnNine</span>
+      <span class="footer-sep">·</span>
+      <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/Zcxx0322/hexo-theme-pure" target="_blank" rel="noopener">Pure</a></span>
+      
+    </div>
+
+    
+      
+      
+      <div class="footer-last-updated">
+        <span>最后更新于 2026-12-26 14:48</span>
+      </div>
+      
+    
+
+    
+  </div>
+</footer>
+
+
+  
+
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部" title="回到顶部">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+  </button>
+
+  <script src="/js/main.js"></script>
+  
+
+  
+  
+  
+  
+
+
+</body>
+</html>
